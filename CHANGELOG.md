@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.9.0] - 2026-12-10
 
 ### Añadido
 - **Linux (X11): uso del computador.** Listar y enfocar ventanas, leer la ventana que usas (« ¿qué es esto? »), hacer
