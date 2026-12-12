@@ -4,6 +4,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from pathlib import Path
 
 os.environ["ELISSA_HOME"] = tempfile.mkdtemp()  # must be set before importing elissa
 
@@ -64,6 +65,26 @@ def test_project_search_and_lines(project):
     assert "    2      return a + b" in code.read_lines(str(project / "src" / "app.py"), 2, 2)
     with pytest.raises(PermissionError):
         code.project(str(project.parent))
+
+
+@pytest.mark.parametrize("engine", ["rg", "python"])
+def test_code_search_never_shows_keys_or_tokens(tmp_path, monkeypatch, engine):
+    """A matching line would show the secret itself, so keys, tokens and ~/Library are never searched."""
+    if engine == "rg" and not shutil.which("rg"):
+        pytest.skip("ripgrep not installed")
+    if engine == "python":
+        monkeypatch.setattr("elissa.tools.code.shutil.which", lambda name: None)
+    home = tmp_path / "home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    for rel in ("Library/Application Support/app/config.py", "proyecto/credentials.py", "proyecto/server.key",
+                "proyecto/id_rsa", ".aws/config.py", "proyecto/app.py"):
+        (home / rel).parent.mkdir(parents=True, exist_ok=True)
+        (home / rel).write_text("TOKEN = 'abc'\n", "utf-8")
+    code = CodeTools(FileTools(lambda: [str(home)]))
+    hits = code.search("TOKEN", str(home))
+    assert "app.py" in hits
+    for secret in ("Library", "credentials.py", "server.key", "id_rsa", ".aws"):
+        assert secret not in hits
 
 
 @pytest.mark.skipif(not shutil.which("git"), reason="git not installed")

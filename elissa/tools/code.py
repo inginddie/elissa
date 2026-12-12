@@ -12,7 +12,8 @@ from pathlib import Path
 
 from .. import system
 from . import ToolRegistry, msg
-from .files import SKIP_DIRS, FileTools
+from .files import (SENSITIVE_DIRS, SENSITIVE_NAMES, SKIP_DIRS, FileTools, inside, sensitive_dir,
+                    sensitive_home_dirs, sensitive_name)
 
 MAX_OUTPUT = 12000
 MAX_TREE_ENTRIES = 400
@@ -142,11 +143,17 @@ class CodeTools:
                 args.append("-F")
             for skip in SKIP_DIRS:
                 args += ["-g", f"!{skip}"]
+            # keys, tokens and app data: never searched (a matching line would show the secret itself)
+            for skip in (*SENSITIVE_DIRS, *SENSITIVE_NAMES):
+                args += ["--iglob", f"!{skip}"]
             if glob:
                 args += ["-g", glob]
             args += ["--", pattern, str(root)]
             out = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                  timeout=30, creationflags=system.NO_WINDOW).stdout.splitlines()
+            # ~/Library, ~/.config… can't be skipped with a glob (a glob matches a name anywhere): their lines go here
+            private = [str(d).lower() + os.sep for d in sensitive_home_dirs() if not inside(root, d)]
+            out = [line for line in out if not line.lower().startswith(tuple(private))]
         else:
             out = self._search_python(root, pattern, glob, regex, limit)
         out = out[:limit]
@@ -156,10 +163,13 @@ class CodeTools:
         import fnmatch
         rx = re.compile(pattern if regex else re.escape(pattern), re.I)
         out = []
+        private = [d for d in sensitive_home_dirs() if not inside(root, d)]
         files = [root] if root.is_file() else (
             Path(d) / f for d, dirs, fs in os.walk(root)
-            if not dirs.__setitem__(slice(None), [x for x in dirs if x not in SKIP_DIRS and not x.startswith(".")])
-            for f in fs)
+            if not dirs.__setitem__(slice(None), [
+                x for x in dirs if x not in SKIP_DIRS and not x.startswith(".") and not sensitive_dir(x)
+                and not any(inside(Path(d) / x, h) for h in private)])
+            for f in fs if not sensitive_name(f))
         for f in files:
             if glob and not fnmatch.fnmatch(f.name, glob):
                 continue

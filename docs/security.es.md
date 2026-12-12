@@ -40,6 +40,11 @@ un problema.
 - **Tus secretos se quedan en el llavero de tu sistema.** Las API keys, la contraseña de aplicación del correo, los
   tokens de MCP y el inicio de sesión de Spotify se guardan en el Administrador de credenciales de Windows, el Llavero
   de macOS o el Secret Service de Linux, nunca en archivos ni registros.
+- **Las llaves y los tokens nunca se leen ni se buscan, aunque estén en una carpeta permitida:** llaves SSH y GPG,
+  archivos `.env`, certificados y almacenes de llaves, credenciales de la nube, `.netrc` y `.git-credentials`, el
+  historial de la terminal y las carpetas donde las apps guardan tokens y datos (`~/.config`, `~/.local` y
+  `~/Library` en macOS y Linux, `AppData` en Windows). Una carpeta dentro de ellas que agregues tú en *Ajustes* sí se
+  puede usar.
 - **Actualizaciones firmadas.** Las actualizaciones van firmadas y se verifican antes de instalarse.
 - **Descargas verificadas.** Los componentes que se descargan (Vosk, whisper.cpp y sus modelos) están fijados a
   versiones exactas y se verifican con SHA-256.
