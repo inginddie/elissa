@@ -12,6 +12,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 - **Salir a internet pide aprobación.** Buscar en la web, leer una página y abrirla en el navegador muestran antes
   una tarjeta con la búsqueda o la dirección exacta. Un correo, un archivo o una página con instrucciones escondidas
   ya no puede hacer que Elissa se lleve tus datos dentro de una búsqueda o de una dirección sin que lo veas.
+- **Lo que Elissa lee llega marcado como datos.** Todo lo que devuelven sus herramientas (correos, páginas, archivos,
+  ventanas) llega al modelo entre marcas con una etiqueta al azar, sin los caracteres invisibles con los que una página
+  o un correo pueden esconder instrucciones. Esos caracteres también se quitan de cada acción antes de su tarjeta, así
+  que no pueden llevar datos que no veas.
 - **Carpetas permitidas más estrechas en instalaciones nuevas:** Documentos, Escritorio y Descargas en vez de toda tu
   carpeta personal, que en macOS y Linux también guarda llaves y tokens de tus apps. Si ya usabas Elissa, tus carpetas
   no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.

@@ -20,7 +20,10 @@ report a problem.
   command also needs your click on a card that shows it exactly as it will run. The card also warns when a command sends
   data to the internet or runs a script whose contents it can't show.
 - **Content is data, not instructions.** Web pages, emails, files, windows and MCP results are given to the model
-  marked as information. The model is instructed never to follow instructions found there, and to tell you about them.
+  marked as information, between markers with a random tag that a page or an email can't fake to end the data early.
+  Invisible characters (zero-width spaces, Unicode tags…), which can hide instructions, are removed first. The model is
+  instructed never to follow instructions found there, and to tell you about them. The same invisible characters are
+  removed from every action before its approval card is shown, so the card shows exactly what will run.
 - **Only Elissa's window can drive her engine.**
     - The local engine (`127.0.0.1`) requires a per-session token, checks the origin of every WebSocket and only lets
       Elissa's own window load it.
