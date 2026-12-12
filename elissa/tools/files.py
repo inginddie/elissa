@@ -51,6 +51,9 @@ class FileTools:
                 raise PermissionError("Ese archivo es sensible y no se puede leer.")
             return p
         roots = [Path(f).expanduser().resolve() for f in self.allowed_folders()]
+        if not roots:
+            raise PermissionError("No hay carpetas permitidas; el usuario puede agregarlas en Ajustes → Carpetas que "
+                                  "puede usar.")
         root = next((r for r in roots if p == r or p.is_relative_to(r)), None)
         if root is None:
             raise PermissionError(f"{p} está fuera de las carpetas permitidas ({', '.join(map(str, roots))}).")

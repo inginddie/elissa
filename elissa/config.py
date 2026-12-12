@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 import keyring
-from platformdirs import user_data_dir
+from platformdirs import user_data_dir, user_desktop_dir, user_documents_dir, user_downloads_dir
 
 APP_NAME = "Elissa"
 KEYRING_SERVICE = "Elissa"
@@ -44,6 +44,26 @@ DOWNLOADS = Path.home() / "Downloads"
 BUNDLE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent.parent))
 STATIC = BUNDLE / "elissa" / "static"
 
+def default_folders() -> list[str]:
+    """Documents, Desktop and Downloads, wherever the system keeps them (OneDrive, localized XDG names…).
+
+    Never the whole home folder: on macOS and Linux it also holds dotfolders with tokens and keys (.config, .netrc,
+    .git-credentials…) that a prompt injection could ask her to read. Settings saved before this change keep their
+    folders: only new installs start here, and the user can add any folder in Settings.
+    """
+    home = Path.home().resolve()
+    folders = []
+    for where in (user_documents_dir, user_desktop_dir, user_downloads_dir):
+        try:
+            folder = str(Path(where()))
+        except Exception:  # an unusual system without that folder
+            continue
+        # some Linux setups point XDG_DESKTOP_DIR (or another) at $HOME itself
+        if Path(folder).resolve() != home and folder not in folders:
+            folders.append(folder)
+    return folders
+
+
 DEFAULTS = {
     "name": "Elissa",
     "user_name": "",
@@ -70,7 +90,7 @@ DEFAULTS = {
     "pinned": True,
     "sounds": True,
     "sound_volume": 0.6,
-    "allowed_folders": [str(Path.home())],
+    "allowed_folders": default_folders(),  # an empty list means no folder at all, not the home folder
     "computer_use": True,
     "mcp_servers": [],         # integrations: [{id, name, transport: stdio|http, command, args, url, enabled, trust_reads}]      # see, focus and act on other windows (reading and acting always need approval)
     # mail (IMAP to read, SMTP to send)

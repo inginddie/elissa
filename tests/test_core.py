@@ -194,3 +194,26 @@ def test_reasoning_off_only_where_needed():
     assert reasoning_params("qwen3:4b") == off
     assert reasoning_params("qwen2.5:3b") == {}
     assert reasoning_params("openai/gpt-oss-20b") == {}
+
+
+def test_default_folders_never_the_whole_home(monkeypatch):
+    from elissa import config
+    home = str(Path.home())
+    docs = str(Path.home() / "Documentos")
+    monkeypatch.setattr(config, "user_documents_dir", lambda: docs)
+    monkeypatch.setattr(config, "user_desktop_dir", lambda: home)  # XDG_DESKTOP_DIR=$HOME on some Linux setups
+    monkeypatch.setattr(config, "user_downloads_dir", lambda: docs)
+    assert config.default_folders() == [docs]
+    assert home not in config.DEFAULTS["allowed_folders"]
+
+
+def test_saved_folders_are_kept_and_no_folders_means_none(tmp_path):
+    from elissa import config
+    config.SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    try:  # people who already use Elissa keep what they had
+        config.SETTINGS_FILE.write_text('{"allowed_folders": ["C:/Users/yo"]}', "utf-8")
+        assert config.load_settings()["allowed_folders"] == ["C:/Users/yo"]
+    finally:
+        config.SETTINGS_FILE.unlink()
+    with pytest.raises(PermissionError):
+        FileTools(lambda: []).resolve(str(tmp_path))

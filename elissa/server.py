@@ -192,8 +192,8 @@ class Brain:
     def rebuild_tools(self) -> None:
         reg = self.tools
         reg.clear()  # same registry object: the agent keeps its reference
-        files = FileTools(lambda: self.settings.get("allowed_folders") or [os.path.expanduser("~")],
-                          lambda: self.handed_over)
+        # no folders means none: removing the last one must not open the whole home folder again
+        files = FileTools(lambda: self.settings.get("allowed_folders") or [], lambda: self.handed_over)
         register_files(reg, files)
         register_actions(reg, Actions(files))
         register_file_edit(reg, FileEditor(files))

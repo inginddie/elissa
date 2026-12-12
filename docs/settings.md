@@ -116,8 +116,9 @@ were already open may need a restart before she can see them.
 
 ## Folders she can use
 
-Where she can find, read and write files. Your home folder by default; **Add folder** for more. Files you drop on her
-work from anywhere.
+Where she can find, read and write files. Your Documents, Desktop and Downloads by default (not your whole home folder,
+which also holds keys and app tokens); **Add folder** for more. Removing them all leaves her without folders. Files
+you drop on her work from anywhere.
 
 ## Memory
 
