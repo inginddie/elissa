@@ -26,10 +26,11 @@ un problema.
     - Solo un clic real en esa tarjeta la aprueba. Ni tu voz, ni el atajo global, ni el modelo de IA pueden.
 - **Algunas cosas se rechazan siempre, aunque se las pidan.** Ninguna herramienta borra archivos ni correos, abre
   ejecutables o scripts, ni lee campos de contraseña. Para los comandos de terminal, una lista de bloqueo rechaza las
-  formas comunes de borrar o descartar trabajo (rm/del, rmtree, resets duros, force push, borrar ramas, formatear
-  discos, editar el registro) y todo lo que escondería el comando real de la tarjeta (comandos codificados o armados
-  al vuelo, shells anidados, código en línea). Una lista de bloqueo no lo prevé todo, por eso cada comando también
-  necesita tu clic en una tarjeta que lo muestra tal como se va a ejecutar.
+  formas comunes de borrar, vaciar o descartar trabajo (rm/del, unlink, find -delete, rsync --delete, truncate, rmtree,
+  resets duros, force push, borrar ramas, formatear discos, editar el registro) y todo lo que escondería el comando real
+  de la tarjeta (comandos codificados o armados al vuelo, shells anidados, código en línea). Una lista de bloqueo no lo
+  prevé todo, por eso cada comando también necesita tu clic en una tarjeta que lo muestra tal como se va a ejecutar. La
+  tarjeta también avisa cuando un comando envía datos a internet o corre un script cuyo contenido no puede mostrar.
 - **El contenido son datos, no instrucciones.** Las páginas web, correos, archivos, ventanas y resultados de MCP le
   llegan al modelo marcados como información. El modelo tiene instrucciones de nunca seguir órdenes que encuentre ahí,
   y de contártelas.

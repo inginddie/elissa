@@ -293,6 +293,8 @@ const EN = {
   'Escribe en archivos.': 'Writes to files.',
   'Instala o cambia dependencias.': 'Installs or changes dependencies.',
   'Descarga de internet.': 'Downloads from the internet.',
+  'Envía datos a internet.': 'Sends data to the internet.',
+  'Corre un script: la tarjeta no muestra lo que hace por dentro.': 'Runs a script: the card doesn\'t show what it does inside.',
   'Abriendo el Explorador…': 'Opening the file manager…',
   'Abriendo el correo…': 'Opening the email…',
   'Abriendo la aplicación…': 'Opening the app…',

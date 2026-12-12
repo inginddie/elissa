@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
 ## [Sin publicar]
 
 ### Seguridad
+- **Más comandos que borran o vacían trabajo quedan prohibidos:** `find -delete`, `unlink`, `rsync --delete`,
+  `truncate`, copiar `/dev/null` sobre un archivo y código en línea escondido tras otras opciones (`perl -i -pe`,
+  `node -r x -e`). La tarjeta de un comando ahora avisa « Envía datos a internet » cuando sube algo (antes decía
+  « Descarga de internet ») y « Corre un script » cuando lo que hace no se ve en la tarjeta.
 - **Salir a internet pide aprobación.** Buscar en la web, leer una página y abrirla en el navegador muestran antes
   una tarjeta con la búsqueda o la dirección exacta. Un correo, un archivo o una página con instrucciones escondidas
   ya no puede hacer que Elissa se lleve tus datos dentro de una búsqueda o de una dirección sin que lo veas.
