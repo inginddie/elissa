@@ -31,8 +31,11 @@ un problema.
   al vuelo, shells anidados, código en línea). Una lista de bloqueo no lo prevé todo, por eso cada comando también
   necesita tu clic en una tarjeta que lo muestra tal como se va a ejecutar.
 - **El contenido son datos, no instrucciones.** Las páginas web, correos, archivos, ventanas y resultados de MCP le
-  llegan al modelo marcados como información. El modelo tiene instrucciones de nunca seguir órdenes que encuentre ahí,
-  y de contártelas.
+  llegan al modelo marcados como información, entre marcas con una etiqueta al azar que una página o un correo no pueden
+  imitar para cerrar los datos antes de tiempo. Antes se quitan los caracteres invisibles (espacios de ancho cero,
+  etiquetas Unicode…), que pueden esconder instrucciones. El modelo tiene instrucciones de nunca seguir órdenes que
+  encuentre ahí, y de contártelas. Esos mismos caracteres invisibles se quitan de cada acción antes de mostrar su
+  tarjeta de aprobación, para que la tarjeta muestre exactamente lo que se va a ejecutar.
 - **Solo la ventana de Elissa puede manejar su motor.**
     - El motor local (`127.0.0.1`) exige un token por sesión, revisa el origen de cada WebSocket y solo deja que la
       ventana de Elissa lo cargue.
