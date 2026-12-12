@@ -28,7 +28,11 @@ MARKERS = {"pyproject.toml": "Python", "requirements.txt": "Python", "package.js
 # Commands Elissa never runs: they delete files, throw work away, or hide what they really do (the approval card must
 # show the user the real command). A blocklist can't be complete, which is why every command also needs a click.
 FORBIDDEN = [
-    (r"\b(remove-item|rm|rmdir|rd|del|erase|ri|deltree|sdelete|shred)\b", "borra archivos o carpetas"),
+    (r"\b(remove-item|rm|rmdir|rd|del|erase|ri|deltree|sdelete|shred|unlink)\b", "borra archivos o carpetas"),
+    (r"\bfind\b.*\s-delete\b|\bmv\b[^>|;&]*\s/dev/null\b|\brsync\b.*\s--(delete\S*|remove-source-files)\b",
+     "borra archivos o carpetas"),
+    # emptying a file throws its content away just like deleting it
+    (r"\btruncate\s+-|\b(cp|copy|copy-item|cat|type)\s+(/dev/null|nul)\b|(^|[;&|]\s*):\s*>", "vacía archivos"),
     (r"rmtree|\bos\.(remove|unlink|rmdir)|\.unlink\(|(\.|::)delete\(|rimraf|clear-content|clear-item|\bdel-?tree",
      "borra archivos o carpetas"),
     (r"\bgit\s+(clean|reset\b.*--hard|checkout\s+(\.|(.*\s)?--\s)|restore\b|stash\s+(drop|clear))",
@@ -38,7 +42,9 @@ FORBIDDEN = [
     (r"\s-(e|ec|enc|encodedcommand)\s+[a-z0-9+/=]{16,}|frombase64string", "oculta el comando real (codificado)"),
     (r"\[scriptblock\]|invoke-command|start-process|&\s*\(|\b(powershell|pwsh|cmd)(\.exe)?\b",
      "oculta el comando real (lo ejecuta de forma indirecta)"),
-    (r"\b(python3?|py|node|ruby|perl|deno|bun)(\.exe)?\s+(-c|-e|--eval|-p)\b",
+    # also with other flags first (perl -i -pe, node -r x -e) and combined ones (perl -ne, ruby -pe)
+    (r"\b(python3?|py|node|ruby|perl|deno|bun)(\.exe)?\s+((-r|--require|--import|--loader|-w|-x)\s+\S+\s+|-\S+\s+)*"
+     r"(-c|-e|--eval|-p|-[a-z]*e)\b|\bdeno\s+eval\b",
      "ejecuta código en línea que no se ve completo en la tarjeta"),
     (r"\bgit\s+branch\s+(-d|--delete)\b", "borra una rama"),
     (r"\b(format|diskpart|bcdedit|vssadmin|cipher\s+/w|shutdown|restart-computer|stop-computer)\b",
@@ -67,8 +73,18 @@ RISKY = [
     (r"\b(set-content|out-file|add-content)\b|>\s*\S", "Escribe en archivos."),
     (r"\b(pip|uv|npm|pnpm|yarn|winget|choco|cargo)\s+(install|add|i|update|upgrade|remove|uninstall)\b",
      "Instala o cambia dependencias."),
-    (r"\b(curl|wget|invoke-webrequest|iwr)\b", "Descarga de internet."),
+    # sending data out: curl's short flags that carry it are case-sensitive (-d, -F, -T; -f only means "fail")
+    (r"\bcurl\b.*\s(?-i:-[a-zA-Z]*[dFT])\b"
+     r"|\b(curl|wget)\b.*(\s--(data|data-\w+|form|form-string|upload-file|json|post-data|post-file|body-data"
+     r"|body-file)\b|\s(-X|--request|--method)[\s=]*(post|put|patch)\b)"
+     r"|\b(invoke-webrequest|iwr|invoke-restmethod|irm)\b.*\s-(method\s+(post|put|patch)|body|infile)\b"
+     r"|(^|[;&|(]\s*)(scp|sftp|ftp|nc|ncat|netcat|ssh)\s|\brsync\b.*\s[\w.@-]+:", "Envía datos a internet."),
+    (r"\b(curl|wget|invoke-webrequest|iwr|invoke-restmethod|irm)\b", "Descarga de internet."),
+    # what a script does isn't on the card, only its name
+    (r"(^|[;&|(]\s*)(bash|sh|zsh|source|\.)\s+[^-\s]\S*|(^|[;&|(\s])\.{1,2}[\\/]\S+\.(sh|bash|zsh|command|ps1)\b"
+     r"|(^|[;&|(]\s*)&?\s*\S+\.ps1\b", "Corre un script: la tarjeta no muestra lo que hace por dentro."),
 ]
+UPLOAD, DOWNLOAD = "Envía datos a internet.", "Descarga de internet."
 
 
 def forbidden_reason(command: str) -> str | None:
@@ -81,8 +97,11 @@ def risk_warning(command: str) -> str:
 
 
 def risk_reasons(command: str) -> list[str]:
-    lowered = command.lower()
-    return [why for pattern, why in RISKY if re.search(pattern, lowered)]
+    # case-insensitive, but on the real text: some flags differ only in case (curl -F sends a file, -f doesn't)
+    reasons = [why for pattern, why in RISKY if re.search(pattern, command, re.I)]
+    if UPLOAD in reasons and DOWNLOAD in reasons:  # it goes out to send, not (only) to download: say what matters
+        reasons.remove(DOWNLOAD)
+    return reasons
 
 
 def _clip(text: str) -> str:
