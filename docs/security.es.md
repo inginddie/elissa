@@ -30,6 +30,11 @@ un problema.
   discos, editar el registro) y todo lo que escondería el comando real de la tarjeta (comandos codificados o armados
   al vuelo, shells anidados, código en línea). Una lista de bloqueo no lo prevé todo, por eso cada comando también
   necesita tu clic en una tarjeta que lo muestra tal como se va a ejecutar.
+- **Las llaves y los tokens nunca se leen ni se buscan, aunque estén en una carpeta permitida:** llaves SSH y GPG,
+  archivos `.env`, certificados y almacenes de llaves, credenciales de la nube, `.netrc` y `.git-credentials`, el
+  historial de la terminal y las carpetas donde las apps guardan tokens y datos (`~/.config`, `~/.local` y
+  `~/Library` en macOS y Linux, `AppData` en Windows). Una carpeta dentro de ellas que agregues tú en *Ajustes* sí se
+  puede usar.
 - **El contenido son datos, no instrucciones.** Las páginas web, correos, archivos, ventanas y resultados de MCP le
   llegan al modelo marcados como información. El modelo tiene instrucciones de nunca seguir órdenes que encuentre ahí,
   y de contártelas.

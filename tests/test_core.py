@@ -78,6 +78,56 @@ def test_file_tools_refuse_outside_allowed_folders(tmp_path):
         files.resolve(str(tmp_path / ".env"))
 
 
+def make_home(tmp_path, monkeypatch) -> Path:
+    """A fake home folder with the keys and tokens a real one has, plus ordinary files that must stay usable."""
+    home = tmp_path / "home"
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    files = {
+        ".ssh/id_ed25519": "SECRETO", ".config/gh/hosts.yml": "SECRETO", ".local/share/keyrings/login.keyring": "SECRETO",
+        "Library/Cookies/cookies.txt": "SECRETO", ".netrc": "SECRETO", ".bash_history": "SECRETO",
+        ".git-credentials": "SECRETO", "Documents/server.key": "SECRETO", "Documents/credentials.json": "SECRETO",
+        "Documents/Library/libro.txt": "SECRETO de un libro",
+        "Documents/proyecto/app.py": "SECRETO = 1", "Documents/proyecto/.config/ajustes.json": "{}",
+        "Documents/proyecto/.docker/nginx.conf": "server {}",
+    }
+    for rel, text in files.items():
+        (home / rel).parent.mkdir(parents=True, exist_ok=True)
+        (home / rel).write_text(text, "utf-8")
+    return home
+
+
+def test_keys_and_tokens_stay_private_even_with_the_whole_home_allowed(tmp_path, monkeypatch):
+    """Settings from before 1.10 may still allow the whole home folder, where macOS and Linux keep keys and tokens."""
+    home = make_home(tmp_path, monkeypatch)
+    files = FileTools(lambda: [str(home)])
+    for rel in (".ssh/id_ed25519", ".SSH/id_ed25519", ".config/gh/hosts.yml", ".local/share/keyrings/login.keyring",
+                "Library/Cookies/cookies.txt", "library/Cookies/cookies.txt", ".netrc", ".bash_history",
+                ".git-credentials", "Documents/server.key", "Documents/credentials.json"):
+        with pytest.raises(PermissionError):
+            files.resolve(str(home / rel))
+    # a project's own .config or .docker, and a "Library" that isn't ~/Library, are ordinary folders
+    for rel in ("Documents/Library/libro.txt", "Documents/proyecto/.config/ajustes.json",
+                "Documents/proyecto/.docker/nginx.conf"):
+        assert files.resolve(str(home / rel)) == (home / rel).resolve()
+    found = files.search_text("SECRETO", str(home))
+    assert "libro.txt" in found and "cookies" not in found and "credentials" not in found
+    listed = files.find_files("*", str(home))
+    assert "libro.txt" in listed and "cookies" not in listed and "server.key" not in listed
+
+
+def test_a_folder_the_user_allowed_explicitly_stays_usable(tmp_path, monkeypatch):
+    home = make_home(tmp_path, monkeypatch)
+    (home / ".config" / "notas").mkdir()
+    (home / ".config" / "notas" / "ideas.md").write_text("ideas", "utf-8")
+    (home / "Library" / "Mobile Documents").mkdir(parents=True)
+    (home / "Library" / "Mobile Documents" / "lista.txt").write_text("pan", "utf-8")
+    files = FileTools(lambda: [str(home / ".config" / "notas"), str(home / "Library" / "Mobile Documents")])
+    assert files.read_file(str(home / ".config" / "notas" / "ideas.md")).endswith("ideas")
+    assert "pan" in files.read_file(str(home / "Library" / "Mobile Documents" / "lista.txt"))
+    with pytest.raises(PermissionError):  # the rest of ~/.config is still outside
+        files.resolve(str(home / ".config" / "gh" / "hosts.yml"))
+
+
 def test_interrupted_turn_leaves_valid_history(tmp_path):
     class SlowProvider(FakeProvider):
         async def stream(self, system, history, tools, on_text):

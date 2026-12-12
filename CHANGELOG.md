@@ -12,6 +12,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   carpeta personal, que en macOS y Linux también guarda llaves y tokens de tus apps. Si ya usabas Elissa, tus carpetas
   no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.
 - **Quitar todas las carpetas la deja sin carpetas.** Antes volvía en silencio a toda tu carpeta personal.
+- **Llaves y tokens fuera de su alcance también en macOS y Linux.** Aunque tengas permitida toda tu carpeta personal
+  (como venía antes), Elissa ya no lee ni busca `~/.config`, `~/.local`, `~/Library`, `.netrc`, `.git-credentials`,
+  el historial de la terminal ni más tipos de llaves y certificados. Las búsquedas de código tampoco muestran líneas
+  de esos archivos. La carpeta `.config` o `.docker` de un proyecto sigue disponible.
 
 ## [1.9.0] - 2026-12-10
 

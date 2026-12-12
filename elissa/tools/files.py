@@ -9,9 +9,38 @@ from . import ToolRegistry
 
 CHUNK = 15000
 SKIP_DIRS = {"node_modules", ".git", "__pycache__", ".venv", "venv", "AppData", "$Recycle.Bin", ".cache"}
-SENSITIVE_DIRS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", "AppData"}
-SENSITIVE_NAMES = ["*.pem", "*.key", "*.pfx", "*.p12", "id_rsa*", "id_ed25519*", ".env", ".env.*", "*.kdbx",
-                   "credentials*", "*.ovpn"]
+# Never read or searched, even inside an allowed folder: keys, tokens and app data. Compared in lowercase
+# (macOS and Windows don't care about case, so ".SSH" is the same folder). Only what lies *below* an allowed folder is
+# checked, so a user who explicitly allows a folder inside one of these still can use it.
+SENSITIVE_DIRS = {".ssh", ".gnupg", ".aws", ".azure", ".kube", ".password-store", ".mozilla", ".thunderbird",
+                  "appdata"}  # Windows: app data, browser profiles and Elissa's own data
+SENSITIVE_NAMES = ["*.pem", "*.key", "*.pfx", "*.p12", "*.ppk", "*.jks", "*.keystore", "*.keychain", "*.keychain-db",
+                   "id_rsa*", "id_ed25519*", "id_ecdsa*", "id_dsa*", ".env", ".env.*", "*.kdbx", "credentials*",
+                   "*.ovpn", ".netrc", "_netrc", ".git-credentials", ".npmrc", ".pypirc", ".pgpass", ".my.cnf",
+                   ".vault-token", ".*_history"]
+# Sensitive only right below the home folder: a project may have its own .config or .docker folder, and a "Library"
+# elsewhere may be the user's books. ~/.config and ~/.local are where most macOS and Linux apps keep tokens (gh, gcloud,
+# rclone…), keyrings and Elissa's own data; ~/Library holds macOS keychains, cookies, Mail and Messages.
+SENSITIVE_HOME_DIRS = ("Library", ".config", ".local", ".docker", ".gradle", ".m2", ".pki", ".terraform.d")
+
+
+def sensitive_name(name: str) -> bool:
+    return any(fnmatch.fnmatch(name.lower(), pat) for pat in SENSITIVE_NAMES)
+
+
+def sensitive_dir(name: str) -> bool:
+    return name.lower() in SENSITIVE_DIRS
+
+
+def sensitive_home_dirs() -> list[Path]:
+    home = Path.home().resolve()
+    return [home / name for name in SENSITIVE_HOME_DIRS]
+
+
+def inside(path: Path, folder: Path) -> bool:
+    """path is folder or inside it, ignoring case (macOS and Windows file systems ignore it too)."""
+    parts, base = [x.lower() for x in path.parts], [x.lower() for x in folder.parts]
+    return parts[:len(base)] == base
 TEXT_EXT = {".txt", ".md", ".csv", ".json", ".xml", ".html", ".htm", ".log", ".ini", ".yaml", ".yml", ".py",
             ".js", ".ts", ".sql", ".tsv", ".rtf"}
 ALIASES = {
@@ -47,7 +76,7 @@ class FileTools:
             p = Path.home() / p
         p = p.resolve()
         if str(p).lower() in self.handed_over():
-            if any(fnmatch.fnmatch(p.name.lower(), pat) for pat in SENSITIVE_NAMES):
+            if sensitive_name(p.name):
                 raise PermissionError("Ese archivo es sensible y no se puede leer.")
             return p
         roots = [Path(f).expanduser().resolve() for f in self.allowed_folders()]
@@ -57,18 +86,28 @@ class FileTools:
         root = next((r for r in roots if p == r or p.is_relative_to(r)), None)
         if root is None:
             raise PermissionError(f"{p} está fuera de las carpetas permitidas ({', '.join(map(str, roots))}).")
-        # Only what lies below the allowed root is checked: the user may explicitly allow e.g. a folder in AppData.
-        below = p.relative_to(root).parts
-        if any(part in SENSITIVE_DIRS for part in below) or any(fnmatch.fnmatch(p.name.lower(), pat)
-                                                                for pat in SENSITIVE_NAMES):
+        if self.excluded(p, root):
             raise PermissionError("Ese archivo o carpeta es sensible y no se puede leer.")
         return p
 
+    @staticmethod
+    def excluded(path: Path, root: Path) -> bool:
+        """Is `path` (inside the allowed `root`) a key, a token or app data? Only what lies below the root counts:
+        the user may explicitly allow e.g. a folder in AppData or in ~/Library."""
+        below = path.relative_to(root).parts if path != root else ()
+        if any(sensitive_dir(part) for part in below) or (below and sensitive_name(path.name)):
+            return True
+        return any(inside(path, d) and not inside(root, d) for d in sensitive_home_dirs())
+
     def _walk(self, folder: Path, max_entries: int = 60000):
         seen = 0
+        private = [d for d in sensitive_home_dirs() if not inside(folder, d)]
         for root, dirs, files in os.walk(folder):
-            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and d not in SENSITIVE_DIRS and not d.startswith(".")]
+            dirs[:] = [d for d in dirs if d not in SKIP_DIRS and not sensitive_dir(d) and not d.startswith(".")
+                       and not any(inside(Path(root) / d, x) for x in private)]
             for name in files:
+                if sensitive_name(name):
+                    continue
                 seen += 1
                 if seen > max_entries:
                     return
