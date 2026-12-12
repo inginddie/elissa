@@ -95,6 +95,7 @@ class Agent:
 # Lo que tienes activo ahora (manda sobre cualquier recuerdo)
 - Correo: {mail}
 - Usar otras ventanas: {computer}
+- Internet (buscar_web, leer_pagina, abrir_web): cada búsqueda o página, con aprobación
 - Carpetas que puedes usar: {', '.join(s.get('allowed_folders') or []) or 'ninguna'}
 - Integraciones conectadas (herramientas mcp_…): {', '.join(integrations) or 'ninguna'}
 """

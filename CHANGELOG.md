@@ -2,6 +2,17 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Seguridad
+- **Salir a internet pide aprobación.** Buscar en la web, leer una página y abrirla en el navegador muestran antes
+  una tarjeta con la búsqueda o la dirección exacta. Un correo, un archivo o una página con instrucciones escondidas
+  ya no puede hacer que Elissa se lleve tus datos dentro de una búsqueda o de una dirección sin que lo veas.
+- **Carpetas permitidas más estrechas en instalaciones nuevas:** Documentos, Escritorio y Descargas en vez de toda tu
+  carpeta personal, que en macOS y Linux también guarda llaves y tokens de tus apps. Si ya usabas Elissa, tus carpetas
+  no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.
+- **Quitar todas las carpetas la deja sin carpetas.** Antes volvía en silencio a toda tu carpeta personal.
+
 ## [1.9.0] - 2026-12-10
 
 ### Añadido

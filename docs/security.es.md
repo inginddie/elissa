@@ -20,7 +20,8 @@ un problema.
 
 - **Cada acción que cambia algo espera un clic.**
     - Esto cubre enviar correos, escribir, editar o mover archivos, ejecutar comandos, hacer clic o escribir en otras
-      ventanas, y las herramientas MCP que no son de solo lectura.
+      ventanas, las herramientas MCP que no son de solo lectura y salir a internet (buscar, leer o abrir una página),
+      porque una búsqueda o una dirección pueden llevarse tus datos.
     - Antes de cada una, una tarjeta de aprobación en la ventana de Elissa muestra exactamente lo que va a pasar.
     - Solo un clic real en esa tarjeta la aprueba. Ni tu voz, ni el atajo global, ni el modelo de IA pueden.
 - **Algunas cosas se rechazan siempre, aunque se las pidan.** Ninguna herramienta borra archivos ni correos, abre
