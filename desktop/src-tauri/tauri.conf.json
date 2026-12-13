@@ -42,6 +42,7 @@
     "publisher": "Elissa",
     "shortDescription": "Asistente de escritorio con voz, compatible con cualquier proveedor de IA",
     "copyright": "Copyright (c) 2026 Diego Bustos",
+    "category": "Utility",
     "createUpdaterArtifacts": true,
     "macOS": {
       "signingIdentity": "-",
