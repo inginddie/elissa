@@ -116,8 +116,9 @@ apagada, Elissa la enciende y las apps que ya estaban abiertas pueden necesitar 
 
 ## Carpetas que puede usar
 
-Donde puede buscar, leer y escribir archivos. Tu carpeta personal por defecto; **Agregar carpeta** para más. Los
-archivos que sueltas sobre ella funcionan desde cualquier lugar.
+Donde puede buscar, leer y escribir archivos. Por defecto, Documentos, Escritorio y Descargas (no toda tu carpeta
+personal, que también guarda llaves y tokens de tus apps); **Agregar carpeta** para más. Si las quitas todas, se queda
+sin carpetas. Los archivos que sueltas sobre ella funcionan desde cualquier lugar.
 
 ## Memoria
 

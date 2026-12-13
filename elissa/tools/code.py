@@ -12,7 +12,8 @@ from pathlib import Path
 
 from .. import system
 from . import ToolRegistry, msg
-from .files import SKIP_DIRS, FileTools
+from .files import (SENSITIVE_DIRS, SENSITIVE_NAMES, SKIP_DIRS, FileTools, inside, sensitive_dir,
+                    sensitive_home_dirs, sensitive_name)
 
 MAX_OUTPUT = 12000
 MAX_TREE_ENTRIES = 400
@@ -28,7 +29,11 @@ MARKERS = {"pyproject.toml": "Python", "requirements.txt": "Python", "package.js
 # Commands Elissa never runs: they delete files, throw work away, or hide what they really do (the approval card must
 # show the user the real command). A blocklist can't be complete, which is why every command also needs a click.
 FORBIDDEN = [
-    (r"\b(remove-item|rm|rmdir|rd|del|erase|ri|deltree|sdelete|shred)\b", "borra archivos o carpetas"),
+    (r"\b(remove-item|rm|rmdir|rd|del|erase|ri|deltree|sdelete|shred|unlink)\b", "borra archivos o carpetas"),
+    (r"\bfind\b.*\s-delete\b|\bmv\b[^>|;&]*\s/dev/null\b|\brsync\b.*\s--(delete\S*|remove-source-files)\b",
+     "borra archivos o carpetas"),
+    # emptying a file throws its content away just like deleting it
+    (r"\btruncate\s+-|\b(cp|copy|copy-item|cat|type)\s+(/dev/null|nul)\b|(^|[;&|]\s*):\s*>", "vacía archivos"),
     (r"rmtree|\bos\.(remove|unlink|rmdir)|\.unlink\(|(\.|::)delete\(|rimraf|clear-content|clear-item|\bdel-?tree",
      "borra archivos o carpetas"),
     (r"\bgit\s+(clean|reset\b.*--hard|checkout\s+(\.|(.*\s)?--\s)|restore\b|stash\s+(drop|clear))",
@@ -38,7 +43,9 @@ FORBIDDEN = [
     (r"\s-(e|ec|enc|encodedcommand)\s+[a-z0-9+/=]{16,}|frombase64string", "oculta el comando real (codificado)"),
     (r"\[scriptblock\]|invoke-command|start-process|&\s*\(|\b(powershell|pwsh|cmd)(\.exe)?\b",
      "oculta el comando real (lo ejecuta de forma indirecta)"),
-    (r"\b(python3?|py|node|ruby|perl|deno|bun)(\.exe)?\s+(-c|-e|--eval|-p)\b",
+    # also with other flags first (perl -i -pe, node -r x -e) and combined ones (perl -ne, ruby -pe)
+    (r"\b(python3?|py|node|ruby|perl|deno|bun)(\.exe)?\s+((-r|--require|--import|--loader|-w|-x)\s+\S+\s+|-\S+\s+)*"
+     r"(-c|-e|--eval|-p|-[a-z]*e)\b|\bdeno\s+eval\b",
      "ejecuta código en línea que no se ve completo en la tarjeta"),
     (r"\bgit\s+branch\s+(-d|--delete)\b", "borra una rama"),
     (r"\b(format|diskpart|bcdedit|vssadmin|cipher\s+/w|shutdown|restart-computer|stop-computer)\b",
@@ -67,8 +74,18 @@ RISKY = [
     (r"\b(set-content|out-file|add-content)\b|>\s*\S", "Escribe en archivos."),
     (r"\b(pip|uv|npm|pnpm|yarn|winget|choco|cargo)\s+(install|add|i|update|upgrade|remove|uninstall)\b",
      "Instala o cambia dependencias."),
-    (r"\b(curl|wget|invoke-webrequest|iwr)\b", "Descarga de internet."),
+    # sending data out: curl's short flags that carry it are case-sensitive (-d, -F, -T; -f only means "fail")
+    (r"\bcurl\b.*\s(?-i:-[a-zA-Z]*[dFT])\b"
+     r"|\b(curl|wget)\b.*(\s--(data|data-\w+|form|form-string|upload-file|json|post-data|post-file|body-data"
+     r"|body-file)\b|\s(-X|--request|--method)[\s=]*(post|put|patch)\b)"
+     r"|\b(invoke-webrequest|iwr|invoke-restmethod|irm)\b.*\s-(method\s+(post|put|patch)|body|infile)\b"
+     r"|(^|[;&|(]\s*)(scp|sftp|ftp|nc|ncat|netcat|ssh)\s|\brsync\b.*\s[\w.@-]+:", "Envía datos a internet."),
+    (r"\b(curl|wget|invoke-webrequest|iwr|invoke-restmethod|irm)\b", "Descarga de internet."),
+    # what a script does isn't on the card, only its name
+    (r"(^|[;&|(]\s*)(bash|sh|zsh|source|\.)\s+[^-\s]\S*|(^|[;&|(\s])\.{1,2}[\\/]\S+\.(sh|bash|zsh|command|ps1)\b"
+     r"|(^|[;&|(]\s*)&?\s*\S+\.ps1\b", "Corre un script: la tarjeta no muestra lo que hace por dentro."),
 ]
+UPLOAD, DOWNLOAD = "Envía datos a internet.", "Descarga de internet."
 
 
 def forbidden_reason(command: str) -> str | None:
@@ -81,8 +98,11 @@ def risk_warning(command: str) -> str:
 
 
 def risk_reasons(command: str) -> list[str]:
-    lowered = command.lower()
-    return [why for pattern, why in RISKY if re.search(pattern, lowered)]
+    # case-insensitive, but on the real text: some flags differ only in case (curl -F sends a file, -f doesn't)
+    reasons = [why for pattern, why in RISKY if re.search(pattern, command, re.I)]
+    if UPLOAD in reasons and DOWNLOAD in reasons:  # it goes out to send, not (only) to download: say what matters
+        reasons.remove(DOWNLOAD)
+    return reasons
 
 
 def _clip(text: str) -> str:
@@ -142,11 +162,17 @@ class CodeTools:
                 args.append("-F")
             for skip in SKIP_DIRS:
                 args += ["-g", f"!{skip}"]
+            # keys, tokens and app data: never searched (a matching line would show the secret itself)
+            for skip in (*SENSITIVE_DIRS, *SENSITIVE_NAMES):
+                args += ["--iglob", f"!{skip}"]
             if glob:
                 args += ["-g", glob]
             args += ["--", pattern, str(root)]
             out = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
                                  timeout=30, creationflags=system.NO_WINDOW).stdout.splitlines()
+            # ~/Library, ~/.config… can't be skipped with a glob (a glob matches a name anywhere): their lines go here
+            private = [str(d).lower() + os.sep for d in sensitive_home_dirs() if not inside(root, d)]
+            out = [line for line in out if not line.lower().startswith(tuple(private))]
         else:
             out = self._search_python(root, pattern, glob, regex, limit)
         out = out[:limit]
@@ -156,10 +182,13 @@ class CodeTools:
         import fnmatch
         rx = re.compile(pattern if regex else re.escape(pattern), re.I)
         out = []
+        private = [d for d in sensitive_home_dirs() if not inside(root, d)]
         files = [root] if root.is_file() else (
             Path(d) / f for d, dirs, fs in os.walk(root)
-            if not dirs.__setitem__(slice(None), [x for x in dirs if x not in SKIP_DIRS and not x.startswith(".")])
-            for f in fs)
+            if not dirs.__setitem__(slice(None), [
+                x for x in dirs if x not in SKIP_DIRS and not x.startswith(".") and not sensitive_dir(x)
+                and not any(inside(Path(d) / x, h) for h in private)])
+            for f in fs if not sensitive_name(f))
         for f in files:
             if glob and not fnmatch.fnmatch(f.name, glob):
                 continue

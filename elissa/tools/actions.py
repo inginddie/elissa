@@ -1,5 +1,6 @@
-"""Everyday actions that don't need approval: open web pages, apps, files and folders, and control media playback.
+"""Everyday actions: open web pages, apps, files and folders, and control media playback.
 
+Opening a web page asks for approval first (its address could carry data out, see tools/web.py); the rest doesn't.
 Nothing here runs arbitrary programs: apps come from the Start menu (Get-StartApps), files must be inside the
 allowed folders and executables/scripts are never opened.
 """
@@ -10,8 +11,9 @@ import webbrowser
 from urllib.parse import urlparse
 
 from .. import media_session, system
-from . import ToolRegistry
+from . import ToolRegistry, msg
 from .files import FileTools
+from .web import web_url
 
 BLOCKED_EXT = {".exe", ".bat", ".cmd", ".com", ".ps1", ".psm1", ".vbs", ".vbe", ".js", ".jse", ".wsf", ".wsh",
                ".msi", ".msp", ".scr", ".pif", ".lnk", ".url", ".jar", ".reg", ".hta", ".cpl", ".inf", ".appref-ms",
@@ -48,15 +50,14 @@ class Actions:
 
     # ----- web -----
 
+    def open_web_preview(self, url: str) -> dict:
+        return {"title": msg("Abrir una página en el navegador"), "kind": "action",
+                "lines": [msg("Dirección: {url}", url=web_url(url))]}
+
     def open_web(self, url: str) -> str:
-        url = url.strip()
-        if "://" not in url:
-            url = "https://" + url
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https") or not parsed.netloc:
-            raise ValueError("Solo abro direcciones web (http o https).")
+        url = web_url(url)
         webbrowser.open(url)
-        return f"Abrí {parsed.netloc} en el navegador."
+        return f"Abrí {urlparse(url).netloc} en el navegador."
 
     # ----- apps -----
 
@@ -139,7 +140,7 @@ def register(reg: ToolRegistry, actions: Actions) -> None:
     reg.add("abrir_web", "Abre una página web en el navegador predeterminado. Para buscar algo en internet usa "
             "buscar_web; usa esta cuando el usuario quiera VER la página.", "Abriendo la página…",
             actions.open_web, {"url": {"type": "string", "description": "Dirección, p. ej. https://github.com"}},
-            ["url"])
+            ["url"], preview=actions.open_web_preview)
     if system.has("apps"):
         reg.add("abrir_app", "Abre una aplicación instalada por su nombre (Excel, Spotify, Calculadora, Configuración, "
                 "Visual Studio Code…).", "Abriendo la aplicación…", actions.open_app, {"name": {"type": "string"}},
