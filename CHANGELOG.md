@@ -25,8 +25,6 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   el historial de la terminal ni más tipos de llaves y certificados. Las búsquedas de código tampoco muestran líneas
   de esos archivos. La carpeta `.config` o `.docker` de un proyecto sigue disponible.
 
-## [1.9.0] - 2026-12-10
-
 ### Añadido
 - **Paquetes para winget (Windows) y el AUR (Arch Linux)**, en `packaging/`, con `scripts/packages.py` para ponerlos
   al día en cada versión.
