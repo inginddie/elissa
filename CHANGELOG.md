@@ -25,6 +25,15 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.
 - **Quitar todas las carpetas la deja sin carpetas.** Antes volvía en silencio a toda tu carpeta personal.
 
+### Añadido
+- **Paquetes para winget (Windows) y el AUR (Arch Linux)**, en `packaging/`, con `scripts/packages.py` para ponerlos
+  al día en cada versión.
+
+### Cambiado
+- **Linux: cuando Elissa viene de un paquete de la distribución** (como el del AUR), no busca ni instala
+  actualizaciones por su cuenta: las trae el gestor de paquetes, que es el dueño de sus archivos.
+- **Linux: aparece en la categoría Utilidades** del menú de aplicaciones (antes quedaba en « Otros »).
+
 ## [1.9.0] - 2026-12-10
 
 ### Añadido

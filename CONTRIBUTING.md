@@ -65,3 +65,5 @@ for trying a change end to end without clicking.
    release.
 4. Publish the release as **latest**, not as a pre-release. The updater reads `/releases/latest`. Add the policy
    links to its page: `gh release edit vX.Y.Z --notes "$(uv run python scripts/release_notes.py vX.Y.Z --release)"`.
+5. Update the AUR package and the winget manifests: `uv run python scripts/packages.py vX.Y.Z`, then publish them as
+   `packaging/README.md` explains.
