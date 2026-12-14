@@ -2,13 +2,9 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [1.10.0] - 2026-12-14
 
 ### Seguridad
-- **Más comandos que borran o vacían trabajo quedan prohibidos:** `find -delete`, `unlink`, `rsync --delete`,
-  `truncate`, copiar `/dev/null` sobre un archivo y código en línea escondido tras otras opciones (`perl -i -pe`,
-  `node -r x -e`). La tarjeta de un comando ahora avisa « Envía datos a internet » cuando sube algo (antes decía
-  « Descarga de internet ») y « Corre un script » cuando lo que hace no se ve en la tarjeta.
 - **Salir a internet pide aprobación.** Buscar en la web, leer una página y abrirla en el navegador muestran antes
   una tarjeta con la búsqueda o la dirección exacta. Un correo, un archivo o una página con instrucciones escondidas
   ya no puede hacer que Elissa se lleve tus datos dentro de una búsqueda o de una dirección sin que lo veas.
@@ -16,14 +12,27 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); v
   ventanas) llega al modelo entre marcas con una etiqueta al azar, sin los caracteres invisibles con los que una página
   o un correo pueden esconder instrucciones. Esos caracteres también se quitan de cada acción antes de su tarjeta, así
   que no pueden llevar datos que no veas.
-- **Carpetas permitidas más estrechas en instalaciones nuevas:** Documentos, Escritorio y Descargas en vez de toda tu
-  carpeta personal, que en macOS y Linux también guarda llaves y tokens de tus apps. Si ya usabas Elissa, tus carpetas
-  no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.
-- **Quitar todas las carpetas la deja sin carpetas.** Antes volvía en silencio a toda tu carpeta personal.
 - **Llaves y tokens fuera de su alcance también en macOS y Linux.** Aunque tengas permitida toda tu carpeta personal
   (como venía antes), Elissa ya no lee ni busca `~/.config`, `~/.local`, `~/Library`, `.netrc`, `.git-credentials`,
   el historial de la terminal ni más tipos de llaves y certificados. Las búsquedas de código tampoco muestran líneas
   de esos archivos. La carpeta `.config` o `.docker` de un proyecto sigue disponible.
+- **Más comandos que borran o vacían trabajo quedan prohibidos:** `find -delete`, `unlink`, `rsync --delete`,
+  `truncate`, copiar `/dev/null` sobre un archivo y código en línea escondido tras otras opciones (`perl -i -pe`,
+  `node -r x -e`). La tarjeta de un comando ahora avisa « Envía datos a internet » cuando sube algo (antes decía
+  « Descarga de internet ») y « Corre un script » cuando lo que hace no se ve en la tarjeta.
+- **Carpetas permitidas más estrechas en instalaciones nuevas:** Documentos, Escritorio y Descargas en vez de toda tu
+  carpeta personal, que en macOS y Linux también guarda llaves y tokens de tus apps. Si ya usabas Elissa, tus carpetas
+  no cambian; puedes ajustarlas en *Ajustes → Carpetas que puede usar*.
+- **Quitar todas las carpetas la deja sin carpetas.** Antes volvía en silencio a toda tu carpeta personal.
+
+### Añadido
+- **Paquetes para winget (Windows) y el AUR (Arch Linux)**, en `packaging/`, con `scripts/packages.py` para ponerlos
+  al día en cada versión.
+
+### Cambiado
+- **Linux: cuando Elissa viene de un paquete de la distribución** (como el del AUR), no busca ni instala
+  actualizaciones por su cuenta: las trae el gestor de paquetes, que es el dueño de sus archivos.
+- **Linux: aparece en la categoría Utilidades** del menú de aplicaciones (antes quedaba en « Otros »).
 
 ## [1.9.0] - 2026-12-10
 
