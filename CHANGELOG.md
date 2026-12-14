@@ -2,7 +2,7 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
-## [1.10.0] - 2026-12-13
+## [1.10.0] - 2026-12-14
 
 ### Seguridad
 - **Salir a internet pide aprobación.** Buscar en la web, leer una página y abrirla en el navegador muestran antes

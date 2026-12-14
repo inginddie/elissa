@@ -16,7 +16,7 @@ uv run python scripts/packages.py vX.Y.Z
 ## AUR
 
 The `PKGBUILD` leaves `/usr/lib/Elissa/updates-by-package-manager`: with it, Elissa doesn't update herself (pacman
-updates her). Only versions whose desktop shell checks that marker (1.9.1 and later) may be published there; 1.9.0
+updates her). Only versions whose desktop shell checks that marker (1.10.0 and later) may be published there; 1.9.0
 would offer its own update and run `dpkg`.
 
 1. Test on Arch: `cd packaging/aur && makepkg -si`, open Elissa, then `namcap PKGBUILD *.pkg.tar.zst`.
