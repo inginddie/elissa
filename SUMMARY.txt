@@ -1,19 +1,19 @@
-Descargas acumuladas al 2026-12-13 (61 días con datos):
-  linux-appimage-install-or-update   733
-  linux-install-deb                  21
-  macos-install                      44
+Descargas acumuladas al 2026-12-15 (62 días con datos):
+  linux-appimage-install-or-update   748
+  linux-install-deb                  22
+  macos-install                      47
   macos-update                       10
-  other                              715
-  update-check                       797
-  windows-install-or-update          212
+  other                              729
+  update-check                       816
+  windows-install-or-update          221
 Crecimiento (últimos 7 / 30 días):
-  linux-appimage-install-or-update      255 / 730
-  linux-install-deb                       6 / 21
-  macos-install                          13 / 40
+  linux-appimage-install-or-update      220 / 745
+  linux-install-deb                       7 / 22
+  macos-install                          16 / 43
   macos-update                            1 / 10
-  other                                 251 / 715
-  update-check                          118 / 732
-  windows-install-or-update              54 / 190
+  other                                 215 / 729
+  update-check                          113 / 750
+  windows-install-or-update              59 / 198
 Por versión (instaladores y actualizaciones):
   v0.2.0     2
   v0.3.0     2
@@ -28,5 +28,5 @@ Por versión (instaladores y actualizaciones):
   v1.6.0     7
   v1.6.1     9
   v1.7.0     92
-  v1.8.0     1569
-  v1.9.0     27
+  v1.8.0     1573
+  v1.9.0     65
