@@ -1,6 +1,6 @@
 pkgbase = elissa-bin
 	pkgdesc = Voice assistant with a face for the desktop; works with any AI model (OpenAI, Claude, Gemini, Groq, Ollama…)
-	pkgver = 1.9.0
+	pkgver = 1.10.0
 	pkgrel = 1
 	url = https://github.com/inginddie/elissa
 	arch = x86_64
@@ -17,9 +17,9 @@ pkgbase = elissa-bin
 	conflicts = elissa
 	options = !strip
 	options = !debug
-	source = Elissa_1.9.0_amd64.deb::https://github.com/inginddie/elissa/releases/download/v1.9.0/Elissa_1.9.0_amd64.deb
-	source = LICENSE-1.9.0::https://raw.githubusercontent.com/inginddie/elissa/v1.9.0/LICENSE
-	sha256sums = 33cabca95f4facd1dbd2cdd21fa6015460cc2d2cd7cfd29618d65ef23e1b69c2
+	source = Elissa_1.10.0_amd64.deb::https://github.com/inginddie/elissa/releases/download/v1.10.0/Elissa_1.10.0_amd64.deb
+	source = LICENSE-1.10.0::https://raw.githubusercontent.com/inginddie/elissa/v1.10.0/LICENSE
+	sha256sums = 339d3acb7429d3950b5eceb3cbad0f162094d18c7fff877280d9698313957772
 	sha256sums = 21fc50508c7b753368901afcb483ddf6fa1dffd11bff4606016f0be9e226d856
 
 pkgname = elissa-bin
