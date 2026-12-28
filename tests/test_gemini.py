@@ -83,8 +83,11 @@ def test_parallel_calls_sign_only_the_first(indexes):
                          {"tool_calls": [call("b", "abrir_app", '{"name": "word"}', None, indexes[1])]}],
                         [{"content": "Listo."}])
     _, opened = run(server, "Abre los dos")
-    assert opened == ["notepad", "word"]
+    assert sorted(opened) == ["notepad", "word"]  # they run at the same time: either may finish first
     first, second = next(m for m in server.requests[1] if m.get("tool_calls"))["tool_calls"]
+    results = {m["tool_call_id"]: m["content"] for m in server.requests[1] if m["role"] == "tool"}
+    assert [first["id"], second["id"]] == list(results) == ["a", "b"]
+    assert "notepad" in results["a"] and "word" in results["b"]
     assert first["extra_content"] == signed("S1") and "extra_content" not in second
 
 
