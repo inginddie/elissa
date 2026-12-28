@@ -61,9 +61,9 @@ for trying a change end to end without clicking.
 1. Bump the version in `elissa/__init__.py`, `pyproject.toml`, `desktop/src-tauri/Cargo.toml` and
    `desktop/src-tauri/tauri.conf.json`.
 2. Update `CHANGELOG.md`.
-3. Tag `vX.Y.Z`. CI tests the code, builds and self-tests the engine, and builds the signed installer as a draft
-   release.
-4. Publish the release as **latest**, not as a pre-release. The updater reads `/releases/latest`. Add the policy
-   links to its page: `gh release edit vX.Y.Z --notes "$(uv run python scripts/release_notes.py vX.Y.Z --release)"`.
+3. On GitHub: **Actions → release → Run workflow**, on `main`, step **1. prepare the draft**. It tags `vX.Y.Z`, and CI
+   tests the code, builds and self-tests the engine, and builds the signed installers as a draft release.
+4. When that build is green, run it again with step **2. publish the draft**. It checks the files and the signed
+   `latest.json`, adds the policy links and publishes as **latest** (the updater reads `/releases/latest`).
 5. Update the AUR package and the winget manifests: `uv run python scripts/packages.py vX.Y.Z`, then publish them as
    `packaging/README.md` explains.

@@ -9,6 +9,7 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:  # how publish.yml builds the tag it creates
 
 permissions:
   contents: write
