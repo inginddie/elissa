@@ -1,0 +1,25 @@
+pkgbase = elissa-bin
+	pkgdesc = Voice assistant with a face for the desktop; works with any AI model (OpenAI, Claude, Gemini, Groq, Ollama…)
+	pkgver = 1.9.0
+	pkgrel = 1
+	url = https://github.com/inginddie/elissa
+	arch = x86_64
+	license = MIT
+	depends = webkit2gtk-4.1
+	depends = gtk3
+	depends = libayatana-appindicator
+	depends = portaudio
+	optdepends = espeak-ng: voice without internet
+	optdepends = libpulse: lower the music while she listens, system volume (pactl)
+	optdepends = at-spi2-core: see and use other windows (X11)
+	optdepends = curl: Claude Code and Codex alerts
+	provides = elissa
+	conflicts = elissa
+	options = !strip
+	options = !debug
+	source = Elissa_1.9.0_amd64.deb::https://github.com/inginddie/elissa/releases/download/v1.9.0/Elissa_1.9.0_amd64.deb
+	source = LICENSE-1.9.0::https://raw.githubusercontent.com/inginddie/elissa/v1.9.0/LICENSE
+	sha256sums = 33cabca95f4facd1dbd2cdd21fa6015460cc2d2cd7cfd29618d65ef23e1b69c2
+	sha256sums = 21fc50508c7b753368901afcb483ddf6fa1dffd11bff4606016f0be9e226d856
+
+pkgname = elissa-bin

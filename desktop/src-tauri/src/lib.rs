@@ -195,7 +195,16 @@ fn stop_engine_and_wait(app: &AppHandle) {
 
 // ----- updates -----
 
+/// A distribution package (AUR…) that ships this marker next to Elissa's resources updates her itself: Elissa must not
+/// replace files the package manager owns (a .deb update would run dpkg over them).
+fn updates_by_package_manager(app: &AppHandle) -> bool {
+    app.path().resource_dir().map(|dir| dir.join("updates-by-package-manager").exists()).unwrap_or(false)
+}
+
 async fn check_for_update(app: &AppHandle) -> Option<String> {
+    if updates_by_package_manager(app) {
+        return None;
+    }
     let update = app.updater().ok()?.check().await.ok()??;
     let version = update.version.clone();
     let updates = app.state::<Updates>();
@@ -208,6 +217,9 @@ async fn check_for_update(app: &AppHandle) -> Option<String> {
 }
 
 async fn install_pending_update(app: AppHandle) -> Result<(), String> {
+    if updates_by_package_manager(&app) {
+        return Err("Elissa se actualiza con el gestor de paquetes de tu sistema".into());
+    }
     let update = app.state::<Updates>().pending.lock().unwrap().take().ok_or("No hay actualizaciones pendientes")?;
     let _ = app.emit("update-installing", &update.version);
     let bytes = update.download(|_, _| {}, || {}).await.map_err(|e| e.to_string())?;
@@ -218,8 +230,8 @@ async fn install_pending_update(app: AppHandle) -> Result<(), String> {
 }
 
 fn start_update_checks(app: AppHandle) {
-    if cfg!(debug_assertions) {
-        return; // development builds are not released
+    if cfg!(debug_assertions) || updates_by_package_manager(&app) {
+        return; // development builds are not released; packaged ones update through the package manager
     }
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(UPDATE_FIRST_CHECK).await;
@@ -513,13 +525,11 @@ fn build_tray(app: &AppHandle) -> tauri::Result<()> {
         .build(app)?;
     let update = MenuItemBuilder::with_id("update", "Buscar actualizaciones").build(app)?;
     let quit = MenuItemBuilder::with_id("quit", "Salir").build(app)?;
-    let menu = MenuBuilder::new(app)
-        .items(&[&show, &settings, &reset])
-        .separator()
-        .items(&[&autostart, &update])
-        .separator()
-        .item(&quit)
-        .build()?;
+    let mut builder = MenuBuilder::new(app).items(&[&show, &settings, &reset]).separator().item(&autostart);
+    if !updates_by_package_manager(app) {
+        builder = builder.item(&update);
+    }
+    let menu = builder.separator().item(&quit).build()?;
     *app.state::<Updates>().tray_item.lock().unwrap() = Some(update.clone());
     let autostart_item = autostart.clone();
     TrayIconBuilder::with_id("main")

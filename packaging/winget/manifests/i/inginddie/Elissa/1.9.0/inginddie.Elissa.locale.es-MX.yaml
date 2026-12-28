@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.locale.1.28.0.schema.json
+PackageIdentifier: inginddie.Elissa
+PackageVersion: 1.9.0
+PackageLocale: es-MX
+Publisher: Elissa
+PackageName: Elissa
+License: MIT
+ShortDescription: Una asistente de voz con cara para tu escritorio. Funciona con cualquier modelo de IA, en la nube o en tu computador.
+Description: |-
+  Di «Hola Elissa» o presiona Ctrl+Alt+Espacio y habla. Ella escucha, piensa y responde en voz alta, y descansa como un pequeño personaje en una esquina de tu pantalla.
+  Funciona con OpenAI, Claude, Gemini, OpenRouter, Groq, o gratis y en tu equipo con Ollama o LM Studio. Busca en la web, lee tus archivos y tu correo, crea recordatorios, pone música, ayuda con código y usa otras ventanas, y todo lo que cambia algo espera tu clic en una tarjeta de aprobación.
+Tags:
+- asistente
+- asistente-de-voz
+- ia
+- llm
+- ollama
+- reconocimiento-de-voz
+Documentations:
+- DocumentLabel: Guía de uso
+  DocumentUrl: https://inginddie.github.io/elissa/es/
+ManifestType: locale
+ManifestVersion: 1.28.0

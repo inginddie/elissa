@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+PackageIdentifier: inginddie.Elissa
+PackageVersion: 1.9.0
+PackageLocale: en-US
+Publisher: Elissa
+PublisherUrl: https://github.com/inginddie
+PublisherSupportUrl: https://github.com/inginddie/elissa/issues
+PrivacyUrl: https://github.com/inginddie/elissa/blob/main/PRIVACY.md
+Author: Diego Bustos
+PackageName: Elissa
+PackageUrl: https://github.com/inginddie/elissa
+License: MIT
+LicenseUrl: https://github.com/inginddie/elissa/blob/main/LICENSE
+Copyright: Copyright (c) 2026 Diego Bustos
+ShortDescription: A voice assistant with a face for your desktop. Works with any AI model, in the cloud or on your computer.
+Description: |-
+  Say "Hey Elissa" or press Ctrl+Alt+Space and talk. She listens, thinks and answers out loud, and rests as a small character in the corner of your screen.
+  She works with OpenAI, Claude, Gemini, OpenRouter, Groq, or free and local with Ollama or LM Studio. She can search the web, read your files and email, set reminders, play music, help with code and use other windows, and anything that changes something waits for your click on an approval card.
+Moniker: elissa
+Tags:
+- ai
+- assistant
+- claude
+- llm
+- ollama
+- openai
+- speech-recognition
+- voice-assistant
+ReleaseNotesUrl: https://github.com/inginddie/elissa/releases/tag/v1.9.0
+Documentations:
+- DocumentLabel: User guide
+  DocumentUrl: https://inginddie.github.io/elissa/
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

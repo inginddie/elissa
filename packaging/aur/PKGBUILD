@@ -1,0 +1,30 @@
+# Maintainer: Diego Bustos <https://github.com/inginddie>
+# Repackages the .deb from Elissa's GitHub release. Kept in sync by scripts/packages.py; published to the AUR as elissa-bin.
+pkgname=elissa-bin
+pkgver=1.9.0
+pkgrel=1
+pkgdesc="Voice assistant with a face for the desktop; works with any AI model (OpenAI, Claude, Gemini, Groq, Ollama…)"
+arch=('x86_64')
+url="https://github.com/inginddie/elissa"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'libayatana-appindicator' 'portaudio')
+optdepends=('espeak-ng: voice without internet'
+            'libpulse: lower the music while she listens, system volume (pactl)'
+            'at-spi2-core: see and use other windows (X11)'
+            'curl: Claude Code and Codex alerts')
+provides=('elissa')
+conflicts=('elissa')
+options=('!strip' '!debug')  # the speech engine is a PyInstaller bundle: stripping breaks it
+source=("Elissa_${pkgver}_amd64.deb::https://github.com/inginddie/elissa/releases/download/v${pkgver}/Elissa_${pkgver}_amd64.deb"
+        "LICENSE-${pkgver}::https://raw.githubusercontent.com/inginddie/elissa/v${pkgver}/LICENSE")
+sha256sums=('33cabca95f4facd1dbd2cdd21fa6015460cc2d2cd7cfd29618d65ef23e1b69c2'
+            '21fc50508c7b753368901afcb483ddf6fa1dffd11bff4606016f0be9e226d856')
+
+package() {
+  bsdtar -xf data.tar.* -C "${pkgdir}"
+  # pacman owns these files: Elissa must not update herself over them (she checks for this marker).
+  touch "${pkgdir}/usr/lib/Elissa/updates-by-package-manager"
+  # Releases before the category was set leave it empty, which hides her under "Other" in app menus.
+  sed -i 's/^Categories=$/Categories=Utility;/' "${pkgdir}/usr/share/applications/Elissa.desktop"
+  install -Dm644 "LICENSE-${pkgver}" "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}
