@@ -47,6 +47,10 @@ class OpenAICompatProvider:
                     msg["tool_calls"] = [{"id": c.id, "type": "function",
                                           "function": {"name": c.name, "arguments": json.dumps(c.args, ensure_ascii=False)}}
                                          for c in m.tool_calls]
+                    if m.raw and m.raw[0] == self.id:  # Gemini 3 refuses a call that comes back without its signature
+                        for call, extra in zip(msg["tool_calls"], m.raw[1]):
+                            if extra:
+                                call["extra_content"] = extra
                 elif not m.text:
                     msg["content"] = "…"
                 out.append(msg)
@@ -61,7 +65,8 @@ class OpenAICompatProvider:
             params["tools"] = [{"type": "function", "function": {
                 "name": t.name, "description": t.description, "parameters": t.parameters}} for t in tools]
         text = []
-        calls: dict[int, dict] = {}
+        calls: list[dict] = []
+        slots: dict[int, dict] = {}  # the call each stream index is on
         finish = None
         try:
             stream = await self.client.chat.completions.create(**params)
@@ -74,7 +79,13 @@ class OpenAICompatProvider:
                     text.append(delta.content)
                     await on_text(delta.content)
                 for tc in delta.tool_calls or []:
-                    slot = calls.setdefault(tc.index or 0, {"id": "", "name": "", "args": ""})
+                    slot = slots.get(tc.index or 0)
+                    # Gemini leaves the index out, so parallel calls are only told apart by their id.
+                    if slot is None or (tc.id and slot["id"] and tc.id != slot["id"] and tc.function and tc.function.name):
+                        slot = slots[tc.index or 0] = {"id": "", "name": "", "args": "", "extra": None}
+                        calls.append(slot)
+                    # Not in the OpenAI API: Gemini puts the thought signature here (extra_content.google).
+                    slot["extra"] = getattr(tc, "extra_content", None) or slot["extra"]
                     if tc.id:
                         slot["id"] = tc.id
                     if tc.function and tc.function.name:
@@ -87,13 +98,15 @@ class OpenAICompatProvider:
 
         tool_calls = []
         if finish != "length":  # truncated tool arguments must not be executed
-            for i, slot in sorted(calls.items()):
+            for i, slot in enumerate(calls):
                 try:
                     args = json.loads(slot["args"] or "{}")
                 except json.JSONDecodeError:
                     args = {"_invalid_json": slot["args"]}
                 tool_calls.append(ToolCall(slot["id"] or f"call_{i}", slot["name"], args if isinstance(args, dict) else {}))
-        return Message("assistant", text="".join(text), tool_calls=tool_calls)
+        extras = [slot["extra"] for slot in calls] if tool_calls else []
+        return Message("assistant", text="".join(text), tool_calls=tool_calls,
+                       raw=(self.id, extras) if any(extras) else None)
 
     async def complete(self, system: str, prompt: str) -> str:
         try:

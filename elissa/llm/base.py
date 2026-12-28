@@ -24,8 +24,8 @@ class Message:
 
     role "user" carries `text`; role "assistant" carries `text` and/or `tool_calls`;
     role "tool" carries `results` (answers to the previous assistant's tool calls).
-    `raw` keeps the provider-native assistant content (e.g. Anthropic thinking blocks, which must be
-    replayed unchanged); it is only reused when talking to that same provider.
+    `raw` keeps the provider-native assistant content (e.g. Anthropic thinking blocks or Gemini's thought
+    signatures, which must be replayed unchanged); it is only reused when talking to that same provider.
     """
     role: str
     text: str = ""

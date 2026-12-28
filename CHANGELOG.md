@@ -2,6 +2,15 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [1.10.1] - 2026-12-28
+
+### Corregido
+- **Gemini vuelve a usar herramientas.** Con los modelos Gemini 3 (también el que Elissa sugiere,
+  `gemini-3.5-flash-lite`), abrir una app, leer un archivo o cualquier otra acción terminaba en « Google Gemini
+  respondió con error 400 »: Google exige que cada acción vuelva con la firma que él mandó, y Elissa la perdía
+  ([#20](https://github.com/inginddie/elissa/issues/20)).
+- **Gemini: varias acciones pedidas a la vez** ya no se mezclan en una sola.
+
 ## [1.10.0] - 2026-12-28
 
 ### Seguridad
