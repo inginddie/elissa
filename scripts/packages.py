@@ -1,6 +1,6 @@
 """Brings the AUR package (packaging/aur) and the winget manifests (packaging/winget) up to a published release.
 
-    python scripts/packages.py v1.9.1
+    python scripts/packages.py v1.10.0
 
 It downloads the release's .deb, Windows installer and LICENSE from GitHub, computes their SHA-256, rewrites
 PKGBUILD and .SRCINFO, and copies the latest winget manifests to a folder for the new version. Publishing them is a
