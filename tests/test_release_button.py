@@ -45,7 +45,8 @@ def test_prepare_tags_the_commit_and_starts_its_build(github):
     github["tags"] = [f"v{V}0"]  # a longer version with the same start is another tag
     release.prepare("o/r", "abc1234")
     assert github["sent"] == [("POST", "repos/o/r/git/refs", {"ref": f"refs/tags/v{V}", "sha": "abc1234"}),
-                              ("POST", "repos/o/r/actions/workflows/release.yml/dispatches", {"ref": f"v{V}"})]
+                              ("POST", "repos/o/r/actions/workflows/release.yml/dispatches", {"ref": f"v{V}"}),
+                              ("POST", "repos/o/r/actions/workflows/retry.yml/dispatches", {"ref": "main"})]
 
 
 def test_prepare_never_reuses_a_tag(github):

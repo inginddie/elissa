@@ -76,6 +76,7 @@ def prepare(repo: str, sha: str) -> None:
     gh("-X", "POST", f"repos/{repo}/git/refs", body={"ref": f"refs/tags/{tag}", "sha": sha})
     # GitHub starts no workflow for a tag that a workflow created, except when it is asked to.
     gh("-X", "POST", f"repos/{repo}/actions/workflows/{BUILD}/dispatches", body={"ref": tag})
+    gh("-X", "POST", f"repos/{repo}/actions/workflows/retry.yml/dispatches", body={"ref": "main"})  # see that file
     print(f"{tag} created on {sha[:7]}; its build is making the draft. Publish it when the three systems are green.")
 
 
