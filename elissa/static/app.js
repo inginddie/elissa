@@ -673,6 +673,12 @@ function renderApprovalBody(m) {
   } else if (m.kind === 'command') {
     body.append(el('p', { className: 'hint', textContent: m.cwd || '' }));
     body.append(el('pre', { className: 'cmd', textContent: `> ${m.command || ''}` }));
+  } else if (m.kind === 'image') {
+    // Exactly what would be sent; a click shows it at full size to read the details.
+    const img = el('img', { className: 'shot', alt: t('La imagen que se enviará'), src: /^data:image\/jpeg;base64,/.test(m.image) ? m.image : '' });
+    img.onclick = () => img.classList.toggle('full');
+    body.append(el('div', { className: 'shot-box' }, img));
+    body.append(el('ul', {}, ...(m.lines || []).map((l) => el('li', { textContent: tx(l) }))));
   } else if (m.kind === 'action') {
     body.append(el('ul', {}, ...(m.lines || []).map((l) => el('li', { textContent: tx(l) }))));
   } else {

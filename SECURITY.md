@@ -10,6 +10,8 @@ report a problem.
     - This covers sending email, writing, editing or moving files, running commands, clicking or typing in other
       windows, MCP tools that aren't read-only, and going to the internet (searching, reading or opening a page),
       because a search or an address can carry your data out.
+    - A picture of a window also waits for your click. The card shows the very picture that would be sent: it's taken
+      before asking, covers one window and isn't kept on disk.
     - Before each one, an approval card in Elissa's window shows exactly what will happen.
     - Only a real click on that card approves it. Your voice, the global shortcut and the AI model can't.
 - **Some things are refused outright, even if asked.** No tool deletes files or email, opens executables or scripts, or

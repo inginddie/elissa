@@ -1,7 +1,9 @@
 """Claude via the official Anthropic SDK (Messages API, streaming, client-side tools)."""
+from base64 import b64encode
+
 import anthropic
 
-from .base import LLMError, Message, OnText, ToolCall, ToolSpec
+from .base import LLMError, Message, OnText, ToolCall, ToolResult, ToolSpec
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 # Models that support server-side refusal fallbacks with the "default" routing.
@@ -22,6 +24,14 @@ def _errors(e: Exception) -> LLMError:
     if isinstance(e, anthropic.APIConnectionError):
         return LLMError("No hay conexión con Anthropic.")
     return LLMError(str(e))
+
+
+def _content(r: ToolResult) -> str | list[dict]:
+    if not r.image:
+        return r.content
+    return [{"type": "text", "text": r.content},
+            {"type": "image", "source": {"type": "base64", "media_type": r.image.mime,
+                                         "data": b64encode(r.image.data).decode()}}]
 
 
 class AnthropicProvider:
@@ -52,7 +62,7 @@ class AnthropicProvider:
                 out.append({"role": "assistant", "content": content or [{"type": "text", "text": "…"}]})
             elif m.role == "tool":
                 out.append({"role": "user", "content": [
-                    {"type": "tool_result", "tool_use_id": r.call_id, "content": r.content, "is_error": r.is_error}
+                    {"type": "tool_result", "tool_use_id": r.call_id, "content": _content(r), "is_error": r.is_error}
                     for r in m.results]})
         return out
 

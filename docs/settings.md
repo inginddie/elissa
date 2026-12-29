@@ -110,8 +110,10 @@ Choose **Install** and Elissa tells you when a session finishes or needs your pe
 ## Using the computer
 
 *Windows, macOS and Linux on X11.* **Let her see and use other windows**: read the window you're in, click, type and
-press keys, always with your approval. Password fields are never read. On macOS, allow Elissa in *Accessibility* when
-she asks. On Linux she uses the desktop's accessibility (AT-SPI): if it was off, Elissa turns it on, and apps that
+press keys, always with your approval. Password fields are never read. She can also look at a picture of one window
+(never the whole screen): the card shows the exact picture, and it's sent only if you approve it. That needs a model
+with vision. On macOS, allow Elissa in *Accessibility* and, for pictures, in *Screen Recording* when she asks. On Linux,
+whatever is on top of the window, like Elissa herself, shows in the picture too. On Linux she uses the desktop's accessibility (AT-SPI): if it was off, Elissa turns it on, and apps that
 were already open may need a restart before she can see them.
 
 ## Folders she can use

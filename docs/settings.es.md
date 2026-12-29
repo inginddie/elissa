@@ -110,8 +110,11 @@ Elige **Instalar** y Elissa te avisa cuando una sesión termina o necesita tu pe
 ## Uso del computador
 
 *Windows, macOS y Linux con X11.* **Permitir que vea y use otras ventanas**: leer la ventana en la que estás, hacer
-clic, escribir y presionar teclas, siempre con tu aprobación. Nunca lee campos de contraseña. En macOS,
-permite Elissa en *Accesibilidad* cuando lo pida. En Linux usa la accesibilidad del escritorio (AT-SPI): si estaba
+clic, escribir y presionar teclas, siempre con tu aprobación. Nunca lee campos de contraseña. También puede mirar una
+imagen de una sola ventana (nunca toda la pantalla): la tarjeta muestra la imagen exacta y solo se envía si la apruebas.
+Para eso necesitas un modelo con visión. En macOS, permite Elissa en *Accesibilidad* y, para las imágenes, en
+*Grabación de pantalla* cuando lo pida. En Linux, lo que esté encima de la ventana, como la propia Elissa, también sale
+en la imagen. En Linux usa la accesibilidad del escritorio (AT-SPI): si estaba
 apagada, Elissa la enciende y las apps que ya estaban abiertas pueden necesitar reiniciarse para que las vea.
 
 ## Carpetas que puede usar

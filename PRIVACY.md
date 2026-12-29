@@ -10,7 +10,7 @@ service you chose. Each one can be turned off.
 
 | What leaves your PC | Where it goes | When | How to avoid it |
 |---|---|---|---|
-| What you say or type, the conversation, and what Elissa reads for you (files, pages, emails, windows) | The AI provider you picked (OpenAI, Anthropic, Google, Groq, OpenRouter, or your own server) | Each time you talk to her | Pick Ollama or LM Studio: the model runs on your PC |
+| What you say or type, the conversation, and what Elissa reads for you (files, pages, emails, windows, and the pictures of a window you approve) | The AI provider you picked (OpenAI, Anthropic, Google, Groq, OpenRouter, or your own server) | Each time you talk to her | Pick Ollama or LM Studio: the model runs on your PC |
 | Your voice recordings | The speech-to-text service you picked (Groq, OpenAI or your own server) | Each time you talk to her | *Settings → Voice → On your PC* (whisper.cpp) |
 | The text of her answers | Microsoft Edge's speech service | When she speaks with a natural voice | Pick an offline voice in *Settings → Voice* |
 | Web searches and pages you ask about | DuckDuckGo and those websites | When you ask her to search or read the web, after your click on the card | Don't ask for web searches |

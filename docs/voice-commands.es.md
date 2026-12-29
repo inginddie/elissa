@@ -57,7 +57,7 @@ tarjeta.
 
     ---
 
-    «¿Qué es esto?» · «cambia a Excel» · «haz clic en Guardar» ✋ · «presiona Ctrl+S» ✋
+    «¿Qué es esto?» · «mira este gráfico» ✋ · «cambia a Excel» · «haz clic en Guardar» ✋ · «presiona Ctrl+S» ✋
 
 -   :material-head-lightbulb-outline: **Memoria**
 

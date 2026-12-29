@@ -251,6 +251,9 @@ kbd { border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; font-si
 #ap-body dt { color: var(--muted); }
 #ap-body dd { margin: 0; word-break: break-word; }
 #ap-body ul { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; }
+#ap-body .shot-box { max-height: 300px; overflow: auto; border-radius: 10px; border: 1px solid var(--line); background: var(--bg-2); }
+#ap-body .shot { display: block; width: 100%; cursor: zoom-in; }
+#ap-body .shot.full { width: auto; max-width: none; cursor: zoom-out; }
 .hint.warn { color: var(--coral); }
 .ap-actions { justify-content: flex-end; padding-top: 8px; }
 .ap-actions button { min-width: 108px; }
