@@ -1,7 +1,7 @@
 """Provider catalogue and factory. Adding a provider = one entry in PROVIDERS."""
 from ..config import api_key_name, get_secret
 from .anthropic_provider import AnthropicProvider
-from .base import LLMError, Message, Provider, ToolCall, ToolResult, ToolSpec
+from .base import Image, LLMError, Message, Provider, ToolCall, ToolResult, ToolSpec
 from .openai_provider import OpenAICompatProvider
 
 # kind: "anthropic" uses the native SDK; "openai" any OpenAI-compatible endpoint.
@@ -49,4 +49,4 @@ def build_provider(provider_id: str, model: str, base_url: str = "", api_key: st
     return OpenAICompatProvider(provider_id, spec["label"], url, key, model)
 
 
-__all__ = ["PROVIDERS", "build_provider", "LLMError", "Message", "Provider", "ToolCall", "ToolResult", "ToolSpec"]
+__all__ = ["PROVIDERS", "build_provider", "Image", "LLMError", "Message", "Provider", "ToolCall", "ToolResult", "ToolSpec"]

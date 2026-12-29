@@ -2,6 +2,14 @@
 
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/); versiones con [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+- **Elissa puede mirar una ventana.** «Mira este gráfico» o «¿qué ves?»: toma una imagen de la ventana en la que estás
+  (nunca de toda la pantalla) y la tarjeta de aprobación te muestra la imagen exacta antes de enviarla. Si la rechazas,
+  no sale de tu computador. Necesita un modelo con visión; si el tuyo no acepta imágenes, te lo dice. En macOS pide el
+  permiso de *Grabación de pantalla*. En Linux, solo con X11, y lo que esté encima de la ventana también sale.
+
 ## [1.10.1] - 2026-12-28
 
 ### Corregido

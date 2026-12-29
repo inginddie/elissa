@@ -36,6 +36,8 @@ from .tools.code import CodeTools
 from .tools.code import register as register_code
 from .tools.desktop import Desktop
 from .tools.desktop import register as register_desktop
+from .tools.screen import Screen
+from .tools.screen import register as register_screen
 from .tools.file_edit import FileEditor
 from .tools.file_edit import register as register_file_edit
 from .tools.files import FileTools
@@ -201,6 +203,7 @@ class Brain:
         register_planner(reg, self.planner)
         if self.settings.get("computer_use", True) and self.desktop is not None:
             register_desktop(reg, self.desktop)
+            register_screen(reg, Screen(self.desktop))
         if hasattr(self, "mcp"):
             self.mcp.register(reg)
         register_music(reg, getattr(self, "spotify", None))

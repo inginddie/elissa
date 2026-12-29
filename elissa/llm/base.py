@@ -11,11 +11,23 @@ class ToolCall:
 
 
 @dataclass
+class Image:
+    data: bytes
+    mime: str
+
+
+@dataclass
 class ToolResult:
     call_id: str
     name: str
     content: str
     is_error: bool = False
+    image: Image | None = None  # only while the conversation still needs it (Agent._forget_images)
+
+    def drop_image(self, why: str) -> None:
+        if self.image:
+            self.image = None
+            self.content += f"\n({why})"
 
 
 @dataclass

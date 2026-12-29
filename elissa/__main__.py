@@ -119,6 +119,16 @@ def selftest() -> int:
         import uiautomation as auto
         return f"{len(auto.GetRootControl().GetChildren())} ventanas"
 
+    def pictures():
+        """ver_ventana: Pillow is bundled with its JPEG encoder and, on Linux, X11 support."""
+        from PIL import Image, features
+        from elissa.tools.screen import encode
+        picture = Image.new("RGB", (400, 300), "white")
+        picture.paste("navy", (0, 0, 200, 300))
+        if system.IS_LINUX and not features.check("xcb"):
+            raise RuntimeError("Pillow sin XCB")
+        return f"JPEG de {len(encode(picture, 'prueba').data)} bytes"
+
     def search():
         """The bundle must carry the search engine; a network that doesn't answer (CI runners) is only a warning."""
         try:
@@ -139,6 +149,7 @@ def selftest() -> int:
         check("ventanas", atspi)  # always: it checks the bundle carries it, even where X11 is missing (CI)
     elif system.has("computer_use"):
         check("ventanas", accessibility if system.IS_MAC else windows)
+    check("imagenes", pictures)
     check("microfono", microphone)
     check("integraciones", integrations)
     if system.has("mixer") and system.IS_WINDOWS:

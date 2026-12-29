@@ -92,9 +92,9 @@ update is signed.
 | Turn music down while you talk, system volume | ✔ | ✔ | ✔ ¹ |
 | Terminal commands in your projects | PowerShell | zsh | bash |
 | Claude Code and Codex alerts | ✔ | ✔ | ✔ |
-| Use other windows (read, click, type) | ✔ | ✔ ² | ✔ ³ |
+| Use other windows (read, look at, click, type) | ✔ | ✔ ² | ✔ ³ |
 
-¹ With `pulseaudio-utils` and `espeak-ng`. ² macOS asks for the Accessibility permission the first time.
+¹ With `pulseaudio-utils` and `espeak-ng`. ² macOS asks for the Accessibility permission the first time, and for Screen Recording to look at a window.
 ³ On X11; Wayland doesn't let one app see or control another.
 
 </details>

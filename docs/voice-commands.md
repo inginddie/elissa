@@ -56,7 +56,7 @@ No exact phrases needed: talk naturally, in Spanish or English. ✋ means she sh
 
     ---
 
-    "What is this?" · "switch to Excel" · "click Save" ✋ · "press Ctrl+S" ✋
+    "What is this?" · "look at this chart" ✋ · "switch to Excel" · "click Save" ✋ · "press Ctrl+S" ✋
 
 -   :material-head-lightbulb-outline: **Memory**
 

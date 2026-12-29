@@ -232,6 +232,11 @@ const EN = {
   // approval cards and tool status: texts the engine marks with msg() (elissa/tools/__init__.py)
   'Leer el contenido de una ventana': 'Read the content of a window',
   'Hacer clic': 'Click',
+  'Ver una ventana': 'Look at a window',
+  'Mirando la ventana…': 'Looking at the window…',
+  'La imagen que se enviará': 'The picture that will be sent',
+  'Esta imagen, tal como la ves, se enviará a tu proveedor de IA.': 'This picture, exactly as you see it, will be sent to your AI provider.',
+  'Si muestra algo privado, recházala.': 'If it shows something private, deny it.',
   'Escribir texto': 'Type text',
   'Presionar teclas': 'Press keys',
   'Crear un archivo': 'Create a file',
