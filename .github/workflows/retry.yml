@@ -1,0 +1,31 @@
+# Runs a build again when GitHub had no machine for it (macOS, mostly), until it gets one: scripts/retry_build.py.
+# It runs the code of main, never the code of the build it retries.
+name: retry
+
+on:
+  workflow_run:
+    workflows: [build]
+    types: [completed]
+  workflow_dispatch:  # publish.yml starts it after a tag's build; also by hand
+  push:
+    branches: [main]
+    paths: [.github/workflows/retry.yml, scripts/retry_build.py]  # a change here is tried right away
+
+permissions:
+  contents: read
+  actions: write  # run failed jobs again
+
+concurrency: retry  # one watcher is enough: it looks at every build
+
+jobs:
+  retry:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Watch the builds without a machine
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/retry_build.py

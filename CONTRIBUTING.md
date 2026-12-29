@@ -63,6 +63,7 @@ for trying a change end to end without clicking.
 2. Update `CHANGELOG.md`.
 3. On GitHub: **Actions → release → Run workflow**, on `main`, step **1. prepare the draft**. It tags `vX.Y.Z`, and CI
    tests the code, builds and self-tests the engine, and builds the signed installers as a draft release.
+   If GitHub has no macOS machine free, the *retry* workflow runs that part again until it gets one.
 4. When that build is green, run it again with step **2. publish the draft**. It checks the files and the signed
    `latest.json`, adds the policy links and publishes as **latest** (the updater reads `/releases/latest`).
 5. Update the AUR package and the winget manifests: `uv run python scripts/packages.py vX.Y.Z`, then publish them as
