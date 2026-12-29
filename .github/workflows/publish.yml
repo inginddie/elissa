@@ -1,0 +1,46 @@
+# The release buttons: Actions → release → Run workflow, on main. Only people who can write to the repository see them.
+# 1. "prepare" tags the version that is in the code and starts its build (release.yml), which leaves a draft release.
+# 2. "publish" checks that draft (build green on the three systems, every file, signed latest.json) and publishes it.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      step:
+        description: What to do
+        type: choice
+        required: true
+        options:
+          - 1. prepare the draft
+          - 2. publish the draft
+      title:
+        description: "Only for step 2: a few words for the title, after the version"
+        type: string
+        required: false
+
+permissions:
+  contents: write  # the tag and the release
+  actions: write   # start the tag's build
+
+concurrency: release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-22.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Prepare the draft
+        if: startsWith(inputs.step, '1.')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/release.py prepare
+
+      - name: Publish the draft
+        if: startsWith(inputs.step, '2.')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: ${{ inputs.title }}
+        run: python3 scripts/release.py publish "$TITLE"
